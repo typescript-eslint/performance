@@ -1,3 +1,5 @@
+import { range } from "../utils.ts";
+
 export type ModuleCreator = (
 	index: number,
 	dependencies?: readonly ModuleDependency[],
@@ -27,17 +29,21 @@ const moduleCreators: readonly ((
 	createComplexModule,
 ];
 
-/** Creates modules in a repeating pattern of two of each kind of complexity. */
-export function createModuleCycle(): ModuleCreator {
+/**
+ * Creates modules in a repeating pattern of two of each kind of complexity.
+ * With `floatingStatements`, each module also gets many no-floating-promises candidates.
+ */
+export function createModuleCycle(floatingStatements = false): ModuleCreator {
 	let created = 0;
 
 	return (index, dependencies = []) =>
 		moduleCreators[Math.floor(created++ / 2) % moduleCreators.length](
 			index,
 			dependencies,
-		);
+		) + (floatingStatements ? createFloatingStatements(index) : "");
 }
 
+// A mix of statements that no-floating-promises reports and ones it allows.
 function createComplexModule(
 	index: number,
 	dependencies: readonly ModuleDependency[],
@@ -196,6 +202,28 @@ function createDependencyTotal(dependencies: readonly ModuleDependency[]) {
 				.join(", ")}]);
 			const dependencyTotal = dependencySummaries.reduce((total, summary) => total + summary.total, 0);`
 		: "const dependencyTotal = 0;";
+}
+
+function createFloatingStatements(index: number) {
+	return `
+		export async function floating${index}(prefix: string): Promise<void> {
+			const labels: string[] = [];
+			const pending: Promise<number>[] = [];
+			${range(0, 5)
+				.map(
+					(i) => `
+			Promise.resolve(${i});
+			example${index}(prefix);
+			labels.push(prefix);
+			void example${index}(prefix);
+			await example${index}(prefix);
+			pending.push(Promise.resolve(${i}));
+			prefix ? example${index}(prefix) : undefined;
+			[Promise.resolve(${i})];`,
+				)
+				.join("\n")}
+		}
+	`;
 }
 
 function createGenericModule(

@@ -32,7 +32,10 @@ function formatTime({ mean, stddev }: Summary) {
 	return `${mean.toFixed(3)} s ± ${(stddev ?? 0).toFixed(3)} s`;
 }
 
-async function runProjectLint(data: CaseData): Promise<Measurement> {
+async function runProjectLint(
+	data: CaseData,
+	concurrency: number | undefined,
+): Promise<Measurement> {
 	const projectName = createProjectName(data);
 	const exportPath = path.join(
 		await fs.mkdtemp(path.join(os.tmpdir(), "performance-")),
@@ -44,8 +47,12 @@ async function runProjectLint(data: CaseData): Promise<Measurement> {
 	const result = await execa({
 		cwd: path.join(casesPath, projectName),
 		reject: false,
+		// Lint reports can exceed execa's output buffer, killing hyperfine.
+		stdout: "ignore",
 	})(`hyperfine`, [
-		"npm run lint",
+		concurrency
+			? `npm run lint -- --concurrency ${concurrency}`
+			: "npm run lint",
 		"--ignore-failure",
 		"--show-output",
 		"--warmup",
@@ -82,7 +89,10 @@ const comparison = getComparison();
 const measurements = new Map<string, Measurement>();
 
 for (const data of getComparisonCases(comparison)) {
-	measurements.set(createProjectName(data), await runProjectLint(data));
+	measurements.set(
+		createProjectName(data),
+		await runProjectLint(data, comparison.concurrency),
+	);
 }
 
 const rows = comparison.files.flatMap((files) =>

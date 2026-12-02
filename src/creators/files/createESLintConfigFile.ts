@@ -1,5 +1,5 @@
 export interface ESLintConfigFileOptions {
-	rules: "floating" | "recommended";
+	rules: "floating" | "floating-heavy" | "recommended";
 	singleRun: boolean;
 	types:
 		"projectService" | "tsconfig.eslint.json" | "tsgoProjectService" | true;
