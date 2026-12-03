@@ -29,11 +29,15 @@ const moduleCreators: readonly ((
 	createComplexModule,
 ];
 
-/**
- * Creates modules in a repeating pattern of two of each kind of complexity.
- * With `floatingStatements`, each module also gets many no-floating-promises candidates.
- */
-export function createModuleCycle(floatingStatements = false): ModuleCreator {
+export interface ModuleCycleOptions {
+	/** Adds many no-floating-promises candidates to each module. */
+	floatingStatements?: boolean;
+}
+
+/** Creates modules in a repeating pattern of two of each kind of complexity. */
+export function createModuleCycle({
+	floatingStatements = false,
+}: ModuleCycleOptions = {}): ModuleCreator {
 	let created = 0;
 
 	return (index, dependencies = []) =>

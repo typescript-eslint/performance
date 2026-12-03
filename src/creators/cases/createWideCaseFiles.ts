@@ -9,7 +9,9 @@ import {
 import { createStandardTSConfigFile } from "../files/createStandardTSConfigFile.ts";
 
 export function writeWideCaseFiles(data: CaseData): Structure {
-	const createModule = createModuleCycle(data.rules === "floating-heavy");
+	const createModule = createModuleCycle({
+		floatingStatements: data.rules === "floating-heavy",
+	});
 
 	return {
 		"eslint.config.js": [
