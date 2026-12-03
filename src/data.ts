@@ -98,6 +98,16 @@ export const comparisons = {
 		singleRun: false,
 		types: ["service", "tsgo"],
 	},
+	"tsgo-floating-heavy-concurrency-8": {
+		concurrency: 8,
+		description:
+			"the classic project service against the experimental TypeScript 7.1 tsgo backend, with many no-floating-promises candidates per file, linting with --concurrency 8",
+		files: [128, 1024, 4096, 8192],
+		layout: "even",
+		rules: ["floating-heavy"],
+		singleRun: false,
+		types: ["service", "tsgo"],
+	},
 } satisfies Record<string, Comparison>;
 
 export type ComparisonName = keyof typeof comparisons;
