@@ -12,7 +12,9 @@ import { range } from "../utils.ts";
 
 export function writeEvenCaseFiles(data: CaseData): Structure {
 	const topLevelWidth = Math.floor(Math.log2(data.files)) + 1;
-	const createModule = createModuleCycle();
+	const createModule = createModuleCycle({
+		floatingStatements: data.rules === "floating-heavy",
+	});
 
 	return {
 		"eslint.config.js": [

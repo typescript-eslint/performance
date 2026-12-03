@@ -9,12 +9,14 @@ export const nativePreviewVersion =
 export interface CaseData {
 	files: number;
 	layout: "even" | "references" | "wide";
-	rules: "floating" | "recommended";
+	rules: "floating" | "floating-heavy" | "recommended";
 	singleRun: boolean;
 	types: "project" | "service" | "tsgo";
 }
 
 export interface Comparison {
+	/** Passed to ESLint's `--concurrency`, when set. */
+	concurrency?: number;
 	description: string;
 	files: readonly number[];
 	layout: CaseData["layout"];
@@ -47,6 +49,65 @@ export const comparisons = {
 		singleRun: false,
 		types: ["service", "tsgo"],
 	},
+	"tsgo-concurrency-4": {
+		concurrency: 4,
+		description:
+			"the classic project service against the experimental TypeScript 7.1 tsgo backend, linting with --concurrency 4",
+		files: [128, 1024, 4096, 8192],
+		layout: "even",
+		rules: ["floating", "recommended"],
+		singleRun: false,
+		types: ["service", "tsgo"],
+	},
+	"tsgo-concurrency-8": {
+		concurrency: 8,
+		description:
+			"the classic project service against the experimental TypeScript 7.1 tsgo backend, linting with --concurrency 8",
+		files: [128, 1024, 4096, 8192],
+		layout: "even",
+		rules: ["floating", "recommended"],
+		singleRun: false,
+		types: ["service", "tsgo"],
+	},
+	"tsgo-concurrency-16": {
+		concurrency: 16,
+		description:
+			"the classic project service against the experimental TypeScript 7.1 tsgo backend, linting with --concurrency 16",
+		files: [128, 1024, 4096, 8192],
+		layout: "even",
+		rules: ["floating", "recommended"],
+		singleRun: false,
+		types: ["service", "tsgo"],
+	},
+	"tsgo-floating-heavy": {
+		description:
+			"the classic project service against the experimental TypeScript 7.1 tsgo backend, with many no-floating-promises candidates per file",
+		files: [128, 1024, 4096, 8192],
+		layout: "even",
+		rules: ["floating-heavy"],
+		singleRun: false,
+		types: ["service", "tsgo"],
+	},
+	"tsgo-floating-heavy-concurrency-4": {
+		concurrency: 4,
+		description:
+			"the classic project service against the experimental TypeScript 7.1 tsgo backend, with many no-floating-promises candidates per file, linting with --concurrency 4",
+		files: [128, 1024, 4096, 8192],
+		layout: "even",
+		rules: ["floating-heavy"],
+		singleRun: false,
+		types: ["service", "tsgo"],
+	},
+	"tsgo-floating-heavy-concurrency-8": {
+		concurrency: 8,
+		description:
+			"the classic project service against the experimental TypeScript 7.1 tsgo backend, with many no-floating-promises candidates per file, linting with --concurrency 8",
+		files: [128, 1024, 4096, 8192],
+		layout: "even",
+		rules: ["floating-heavy"],
+		singleRun: false,
+		types: ["service", "tsgo"],
+	},
 } satisfies Record<string, Comparison>;
 
 export type ComparisonName = keyof typeof comparisons;
@@ -58,7 +119,7 @@ export function getComparison(): Comparison & { name: ComparisonName } {
 			`Unknown comparison '${name}'. Expected one of: ${Object.keys(comparisons).join(", ")}.`,
 		);
 	}
-	if (name === "tsgo" && !localTypeScriptESLintPath) {
+	if (name.startsWith("tsgo") && !localTypeScriptESLintPath) {
 		throw new Error(
 			"The tsgo comparison needs TYPESCRIPT_ESLINT_PATH, as the tsgo backend is unpublished.",
 		);

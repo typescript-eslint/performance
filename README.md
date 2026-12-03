@@ -37,6 +37,8 @@ TYPESCRIPT_ESLINT_PATH=$(realpath ../typescript-eslint) npm run measure
 
 - `default`: `parserOptions.project` against `parserOptions.projectService`, plus the experimental tsgo backend when `TYPESCRIPT_ESLINT_PATH` is set
 - `tsgo`: the classic project service against the experimental TypeScript 7.1 tsgo backend, across file counts and rule sets
+- `tsgo-concurrency-4`, `tsgo-concurrency-8` and `tsgo-concurrency-16`: the same as `tsgo`, but linting with `--concurrency 4`, `8` or `16`
+- `tsgo-floating-heavy`, `tsgo-floating-heavy-concurrency-4` and `tsgo-floating-heavy-concurrency-8`: the same as `tsgo`, `tsgo-concurrency-4` and `tsgo-concurrency-8`, but with ~40 `no-floating-promises` candidates per file
 
 ```shell
 TYPESCRIPT_ESLINT_PATH=$(realpath ../typescript-eslint) npm run generate:tsgo

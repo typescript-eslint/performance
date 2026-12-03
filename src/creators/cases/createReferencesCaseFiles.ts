@@ -15,7 +15,9 @@ export function createReferencesCaseFiles(data: CaseData): Structure {
 		Math.log(data.files) * (data.files > 1000 ? 1.6 : 1.7),
 	);
 	const projectNames = range(0, topLevelWidth).map((i) => `project-${i}`);
-	const createModule = createModuleCycle();
+	const createModule = createModuleCycle({
+		floatingStatements: data.rules === "floating-heavy",
+	});
 
 	return {
 		"eslint.config.js": [
